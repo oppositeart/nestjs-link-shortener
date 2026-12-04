@@ -47,10 +47,12 @@
     "@prisma/client": "^7.10.1",
     "argon2": "^0.45.2",
     "class-validator": "^0.15.1",
+    "geoip-country": "^5.0.202612021827",
     "nanoid": "^6.0.2",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "ua-parser-js": "^2.0.10"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
@@ -58,6 +60,7 @@
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
     "@types/express": "^5.0.0",
+    "@types/geoip-country": "^5.0.0",
     "@types/node": "^24.0.0",
     "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.0.0",
@@ -72,5 +75,11 @@
     "typescript": "^6.0.2",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^4.1.2"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "argon2@0.45.2": true,
+    "fsevents@2.3.3": true
   }
 }

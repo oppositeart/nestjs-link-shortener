@@ -28,7 +28,6 @@ export class LinkController {
     @Param('id') linkId: string,
     @CurrentUser('id') userId: string,
   ) {
-    console.log(linkId, userId);
     await this.linkService.delete(linkId, userId);
   }
 }
