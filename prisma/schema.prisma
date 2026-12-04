@@ -47,7 +47,7 @@ model Link {
 model Click {
   id String @id @default(uuid())
 
-  ipAddress String @map("ip_address")
+  ipAddress String? @map("ip_address")
   userAgent String @map("user_agent")
 
   link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)

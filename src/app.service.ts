@@ -1,8 +1,19 @@
 import { Injectable } from '@nestjs/common';
+import { LinkService } from './api/link/link.service.js';
 
 @Injectable()
 export class AppService {
-  getHello(): string {
-    return 'Hello World!';
+  constructor(private readonly linkService: LinkService) {}
+
+  async getLinkByShortCode(code: string) {
+    return await this.linkService.getLinkByShortCode(code);
+  }
+
+  async trackClick(
+    linkId: string,
+    ipAddress: string | null,
+    userAgent: string,
+  ) {
+    await this.linkService.trackClick(linkId, ipAddress, userAgent);
   }
 }
