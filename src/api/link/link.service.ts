@@ -78,6 +78,22 @@ export class LinkService {
     return link;
   }
 
+  async getLinksByUser(userId: string) {
+    const links = await this.prismaService.link.findMany({
+      where: {
+        userId,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return links.map((link) => ({
+      ...link,
+      link: `${this.appUrl}/${link.shortCode}`,
+    }));
+  }
+
   async trackClick(
     linkId: string,
     ipAddress: string | null,

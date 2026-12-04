@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -29,5 +30,11 @@ export class LinkController {
     @CurrentUser('id') userId: string,
   ) {
     await this.linkService.delete(linkId, userId);
+  }
+
+  @Authorization()
+  @Get()
+  async getLinksByUser(@CurrentUser('id') userId: string) {
+    return await this.linkService.getLinksByUser(userId);
   }
 }
