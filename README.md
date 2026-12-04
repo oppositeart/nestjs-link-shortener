@@ -1,124 +1,242 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Link Shortener
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A URL shortener REST API built with NestJS, Prisma and PostgreSQL. Registered users create short links, every visit to a short link is recorded, and the link owner can see visit statistics by browser and by country.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- **Authentication with JWT.** A short-lived access token is returned in the response body; a long-lived refresh token is stored in an `httpOnly` cookie.
+- **Short links.** Each link gets a random 8-character code (`[0-9a-zA-Z]`). If a generated code already exists, a new one is tried.
+- **Redirects with click tracking.** Opening `/<code>` redirects to the original URL and saves the visitor's IP address and `User-Agent`.
+- **Statistics.** The link owner can see how many visits came from each browser and from each country.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech stack
 
-## Project setup
+| Area        | Tools                                                                   |
+| ----------- | ----------------------------------------------------------------------- |
+| Framework   | NestJS 12, Express 5, TypeScript (ES modules)                           |
+| Database    | PostgreSQL, Prisma 7 with the `@prisma/adapter-pg` driver adapter       |
+| Auth        | `@nestjs/jwt`, Passport (`passport-jwt`), `argon2` for password hashing |
+| Validation  | `class-validator`, `class-transformer`                                  |
+| Statistics  | `ua-parser-js` (browser), `geoip-country` (country from IP)             |
+| Short codes | `nanoid`                                                                |
+| Tooling     | Vitest, oxlint, Prettier                                                |
 
-```bash
-$ npm install
+## Project structure
+
+```
+src/
+├── main.ts                 # bootstrap: validation pipe, cookie parser
+├── app.module.ts           # root module, config
+├── app.controller.ts       # GET /:code: redirect and click tracking
+├── api/                    # everything here is served under /api
+│   ├── api.module.ts
+│   ├── auth/               # register, login, refresh, logout
+│   ├── link/               # create, list and delete short links
+│   └── statistics/         # browser and country stats
+├── common/
+│   ├── decorators/         # @Authorization, @CurrentUser, @ClientIp, @UserAgent
+│   ├── guards/             # JWT guard
+│   ├── strategies/         # Passport JWT strategy
+│   └── utils/
+├── config/                 # JWT module config
+├── infra/prisma/           # PrismaService (global module)
+└── generated/prisma/       # generated Prisma client
+prisma/
+├── schema.prisma           # User, Link, Click models
+└── migrations/             # SQL migrations
 ```
 
-## Compile and run the project
+## Data model
+
+- **User**: `name`, unique `email`, hashed `password`. Has many links. The password is left out of every query result by default.
+- **Link**: `originalUrl`, unique `shortCode`, owner `userId`. Has many clicks. Deleted with its user.
+- **Click**: `ipAddress` and `userAgent` (both optional), `linkId`. Deleted with its link.
+
+## Getting started
+
+### Requirements
+
+- Node.js 24
+- PostgreSQL
+
+### 1. Install dependencies
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### 2. Create the `.env` file
+
+Create a `.env` file in the project root. A `.env.local` file is also read, and its values take priority.
+
+```dotenv
+NODE_ENV=development
+PORT=3000
+APP_URL=http://localhost:3000
+
+DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/link_shortener
+
+JWT_SECRET=change-me
+JWT_REFRESH_SECRET=change-me-too
+JWT_ACCESS_TTL=15m
+JWT_REFRESH_TTL=7d
+
+COOKIE_DOMAIN=localhost
+```
+
+| Variable             | Description                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`           | `development` turns off the `secure` flag on the refresh-token cookie so it works over plain HTTP. Required. |
+| `PORT`               | HTTP port. Optional, defaults to `3000`.                                                                     |
+| `APP_URL`            | Public base URL, used to build short links (`APP_URL/<code>`). No trailing slash.                            |
+| `DATABASE_URL`       | PostgreSQL connection string.                                                                                |
+| `JWT_SECRET`         | Secret for signing access tokens.                                                                            |
+| `JWT_REFRESH_SECRET` | Secret for signing refresh tokens. Use a different value from `JWT_SECRET`.                                  |
+| `JWT_ACCESS_TTL`     | Access token lifetime, in [`ms`](https://github.com/vercel/ms) format (`15m`, `1h`).                         |
+| `JWT_REFRESH_TTL`    | Refresh token lifetime, same format (`7d`). Also used as the cookie's max age.                               |
+| `COOKIE_DOMAIN`      | Domain of the refresh-token cookie.                                                                          |
+
+### 3. Set up the database
+
+Apply the migrations to create the tables:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npx prisma migrate deploy
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Generate the Prisma client:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma generate
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The Prisma CLI reads its settings from `prisma7.config.ts`.
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project:
+When you change `prisma/schema.prisma`, create a new migration and commit the folder it adds:
 
 ```bash
-$ npm install @nestjs/observe
+npx prisma migrate dev --name <what_changed>
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
+### 4. Run the app
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```bash
+# development, with watch mode
+npm run start:dev
 
-## Resources
+# production
+npm run build
+npm run start:prod
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+## API
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+All API routes start with `/api`. The short-link redirect is the only route at the root, so short URLs stay short.
 
-## Support
+Routes marked 🔒 need an `Authorization: Bearer <accessToken>` header.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Auth
 
-## Stay in touch
+| Method | Route                | Body                                  | Response                                                     |
+| ------ | -------------------- | ------------------------------------- | ------------------------------------------------------------ |
+| `POST` | `/api/auth/register` | `{ "name", "email", "password" }`     | `201` `{ "accessToken" }` and sets the `refreshToken` cookie |
+| `POST` | `/api/auth/login`    | `{ "email", "password" }`             | `200` `{ "accessToken" }` and sets the `refreshToken` cookie |
+| `POST` | `/api/auth/refresh`  | none (uses the `refreshToken` cookie) | `200` `{ "accessToken" }` and sets a new cookie              |
+| `POST` | `/api/auth/logout`   | none                                  | `200` `true` and clears the cookie                           |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Validation rules: `name` is 3–32 characters, `email` must be a valid email, and `password` is 8–32 characters. Unknown fields in the body are rejected with `400`.
+
+### Links
+
+| Method   | Route               | Body                                       | Response                                                             |
+| -------- | ------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
+| `POST`   | `/api/links` 🔒     | `{ "originalUrl": "https://example.com" }` | `201` `{ "link": "http://localhost:3000/aB3dE9xZ" }`                 |
+| `GET`    | `/api/links` 🔒     | none                                       | `200` list of the current user's links, newest first                 |
+| `DELETE` | `/api/links/:id` 🔒 | none                                       | `204`, or `404` if the link doesn't exist or belongs to another user |
+
+`originalUrl` must be a full `http://` or `https://` URL.
+
+Each item returned by `GET /api/links` looks like this:
+
+```json
+{
+  "id": "6f1c2c1e-8a4b-4f0e-9a51-3a0f6c2d9b7e",
+  "originalUrl": "https://example.com",
+  "shortCode": "aB3dE9xZ",
+  "userId": "0d7c5c8e-2f1a-4c55-8f3e-1b2a3c4d5e6f",
+  "createdAt": "2026-12-04T10:00:00.000Z",
+  "updatedAt": "2026-12-04T10:00:00.000Z",
+  "link": "http://localhost:3000/aB3dE9xZ"
+}
+```
+
+Use its `id` for `DELETE /api/links/:id` and the statistics routes.
+
+### Redirect
+
+| Method | Route    | Response                                                               |
+| ------ | -------- | ---------------------------------------------------------------------- |
+| `GET`  | `/:code` | `302` redirect to the original URL, or `404` if the code doesn't exist |
+
+Every successful redirect stores a click with the visitor's IP and `User-Agent`.
+
+### Statistics
+
+| Method | Route                              | Response                                                                       |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------ |
+| `GET`  | `/api/statistics/:id/browsers` 🔒  | Visit count per browser, e.g. `{ "Chrome": 12, "Firefox": 3, "N/A": 1 }`       |
+| `GET`  | `/api/statistics/:id/countries` 🔒 | Visit count per country, e.g. `{ "United States": 9, "Germany": 6, "N/A": 1 }` |
+
+`N/A` counts visits whose browser or country couldn't be detected. Both routes return `404` if the link doesn't exist or belongs to another user.
+
+### Example
+
+Register, and save the refresh-token cookie to `cookies.txt`:
+
+```bash
+curl -i -c cookies.txt -H 'Content-Type: application/json' \
+  -d '{"name":"Alice","email":"alice@example.com","password":"secret123"}' \
+  http://localhost:3000/api/auth/register
+```
+
+Create a short link with the returned access token:
+
+```bash
+curl -H 'Authorization: Bearer <accessToken>' -H 'Content-Type: application/json' \
+  -d '{"originalUrl":"https://nestjs.com"}' \
+  http://localhost:3000/api/links
+```
+
+List your links:
+
+```bash
+curl -H 'Authorization: Bearer <accessToken>' http://localhost:3000/api/links
+```
+
+Get a new access token using the cookie:
+
+```bash
+curl -b cookies.txt -X POST http://localhost:3000/api/auth/refresh
+```
+
+## Scripts
+
+| Command              | Description                |
+| -------------------- | -------------------------- |
+| `npm run start:dev`  | Start in watch mode        |
+| `npm run build`      | Compile to `dist/`         |
+| `npm run start:prod` | Run the compiled app       |
+| `npm run lint`       | Lint with oxlint           |
+| `npm run format`     | Format with Prettier       |
+| `npm run test`       | Run unit tests with Vitest |
+| `npm run test:e2e`   | Run end-to-end tests       |
+
+## Known limitations
+
+- Logout only clears the cookie. A refresh token that was copied before logout stays valid until it expires.
+- The client IP is read from the `CF-Connecting-IP` and `X-Forwarded-For` headers when they are present, and any client can set these headers.
+- There are no tests yet.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+UNLICENSED
