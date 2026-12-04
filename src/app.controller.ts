@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { AppService } from './app.service.js';
 import type { Response } from 'express';
-import { ClientIp, CurrentUser, UserAgent } from '#common/decorators';
+import { ClientIp, UserAgent } from '#common/decorators';
 
 @Controller()
 export class AppController {

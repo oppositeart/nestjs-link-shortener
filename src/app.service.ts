@@ -12,7 +12,7 @@ export class AppService {
   async trackClick(
     linkId: string,
     ipAddress: string | null,
-    userAgent: string,
+    userAgent: string | undefined,
   ) {
     await this.linkService.trackClick(linkId, ipAddress, userAgent);
   }

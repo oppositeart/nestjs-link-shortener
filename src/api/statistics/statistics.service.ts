@@ -11,6 +11,12 @@ export class StatisticsService {
     this.parser = new UAParser();
   }
 
+  /**
+   * Helper to get clicks object by link id. Also checks if the link relates to the current user
+   * @param linkId
+   * @param userId
+   * @returns Array of clicks objects
+   */
   private async getClicksByLinkId(linkId: string, userId: string) {
     const links = await this.prismaService.link.findUnique({
       where: {
@@ -29,6 +35,11 @@ export class StatisticsService {
     return links.clicks;
   }
 
+  /**
+   * Helper to parse user agent from string
+   * @param userAgent
+   * @returns Object containing browser name
+   */
   private getBrowserByUserAgent(userAgent: string) {
     this.parser.setUA(userAgent);
 
@@ -39,6 +50,11 @@ export class StatisticsService {
     };
   }
 
+  /**
+   * Helper to find country name by user IP
+   * @param ip
+   * @returns Object containing country name
+   */
   private getCountryByIp(ip: string) {
     const geo = lookup(ip);
 
@@ -48,6 +64,7 @@ export class StatisticsService {
   async getBrowserStats(linkId: string, userId: string) {
     const clicks = await this.getClicksByLinkId(linkId, userId);
 
+    // Combines object with list of browsers and count of visits by each of it
     const stats = clicks.reduce((acc: { [key: string]: any }, click) => {
       const browser = click.userAgent
         ? this.getBrowserByUserAgent(click.userAgent)?.browser || 'N/A'
@@ -64,6 +81,7 @@ export class StatisticsService {
   async getCountryStats(linkId: string, userId: string) {
     const clicks = await this.getClicksByLinkId(linkId, userId);
 
+    // Combines object with list of countries and count of visits by each of it
     const stats = clicks.reduce((acc: { [key: string]: any }, click) => {
       const country: string = click.ipAddress
         ? this.getCountryByIp(click.ipAddress)?.country || 'N/A'

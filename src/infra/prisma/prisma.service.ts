@@ -13,7 +13,15 @@ export class PrismaService
       connectionString: configService.getOrThrow<string>('DATABASE_URL'),
     });
 
-    super({ adapter });
+    // Omit user password from user data
+    super({
+      adapter,
+      omit: {
+        user: {
+          password: true,
+        },
+      },
+    });
   }
 
   async onModuleInit() {
