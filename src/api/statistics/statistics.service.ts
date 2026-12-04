@@ -49,7 +49,9 @@ export class StatisticsService {
     const clicks = await this.getClicksByLinkId(linkId, userId);
 
     const stats = clicks.reduce((acc: { [key: string]: any }, click) => {
-      const { browser } = this.getBrowserByUserAgent(click.userAgent);
+      const browser = click.userAgent
+        ? this.getBrowserByUserAgent(click.userAgent)?.browser || 'N/A'
+        : 'N/A';
 
       acc[browser] = acc[browser] ? ++acc[browser] : 1;
 

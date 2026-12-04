@@ -2,6 +2,6 @@ import { IsString, IsUrl } from 'class-validator';
 
 export class CreateLinkDto {
   @IsString()
-  @IsUrl()
+  @IsUrl({ require_protocol: true, protocols: ['http', 'https'] })
   originalUrl: string;
 }

@@ -156,7 +156,7 @@ export type ClickGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type ClickGroupByOutputType = {
   id: string
   ipAddress: string | null
-  userAgent: string
+  userAgent: string | null
   linkId: string
   createdAt: Date
   updatedAt: Date
@@ -186,7 +186,7 @@ export type ClickWhereInput = {
   NOT?: Prisma.ClickWhereInput | Prisma.ClickWhereInput[]
   id?: Prisma.StringFilter<"Click"> | string
   ipAddress?: Prisma.StringNullableFilter<"Click"> | string | null
-  userAgent?: Prisma.StringFilter<"Click"> | string
+  userAgent?: Prisma.StringNullableFilter<"Click"> | string | null
   linkId?: Prisma.StringFilter<"Click"> | string
   createdAt?: Prisma.DateTimeFilter<"Click"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Click"> | Date | string
@@ -196,7 +196,7 @@ export type ClickWhereInput = {
 export type ClickOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
-  userAgent?: Prisma.SortOrder
+  userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   linkId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -209,7 +209,7 @@ export type ClickWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ClickWhereInput[]
   NOT?: Prisma.ClickWhereInput | Prisma.ClickWhereInput[]
   ipAddress?: Prisma.StringNullableFilter<"Click"> | string | null
-  userAgent?: Prisma.StringFilter<"Click"> | string
+  userAgent?: Prisma.StringNullableFilter<"Click"> | string | null
   linkId?: Prisma.StringFilter<"Click"> | string
   createdAt?: Prisma.DateTimeFilter<"Click"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Click"> | Date | string
@@ -219,7 +219,7 @@ export type ClickWhereUniqueInput = Prisma.AtLeast<{
 export type ClickOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
-  userAgent?: Prisma.SortOrder
+  userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   linkId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -234,7 +234,7 @@ export type ClickScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ClickScalarWhereWithAggregatesInput | Prisma.ClickScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Click"> | string
   ipAddress?: Prisma.StringNullableWithAggregatesFilter<"Click"> | string | null
-  userAgent?: Prisma.StringWithAggregatesFilter<"Click"> | string
+  userAgent?: Prisma.StringNullableWithAggregatesFilter<"Click"> | string | null
   linkId?: Prisma.StringWithAggregatesFilter<"Click"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Click"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Click"> | Date | string
@@ -243,7 +243,7 @@ export type ClickScalarWhereWithAggregatesInput = {
 export type ClickCreateInput = {
   id?: string
   ipAddress?: string | null
-  userAgent: string
+  userAgent?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   link: Prisma.LinkCreateNestedOneWithoutClicksInput
@@ -252,7 +252,7 @@ export type ClickCreateInput = {
 export type ClickUncheckedCreateInput = {
   id?: string
   ipAddress?: string | null
-  userAgent: string
+  userAgent?: string | null
   linkId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -261,7 +261,7 @@ export type ClickUncheckedCreateInput = {
 export type ClickUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   link?: Prisma.LinkUpdateOneRequiredWithoutClicksNestedInput
@@ -270,7 +270,7 @@ export type ClickUpdateInput = {
 export type ClickUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -279,7 +279,7 @@ export type ClickUncheckedUpdateInput = {
 export type ClickCreateManyInput = {
   id?: string
   ipAddress?: string | null
-  userAgent: string
+  userAgent?: string | null
   linkId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -288,7 +288,7 @@ export type ClickCreateManyInput = {
 export type ClickUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -296,7 +296,7 @@ export type ClickUpdateManyMutationInput = {
 export type ClickUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -388,7 +388,7 @@ export type NullableStringFieldUpdateOperationsInput = {
 export type ClickCreateWithoutLinkInput = {
   id?: string
   ipAddress?: string | null
-  userAgent: string
+  userAgent?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -396,7 +396,7 @@ export type ClickCreateWithoutLinkInput = {
 export type ClickUncheckedCreateWithoutLinkInput = {
   id?: string
   ipAddress?: string | null
-  userAgent: string
+  userAgent?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -433,7 +433,7 @@ export type ClickScalarWhereInput = {
   NOT?: Prisma.ClickScalarWhereInput | Prisma.ClickScalarWhereInput[]
   id?: Prisma.StringFilter<"Click"> | string
   ipAddress?: Prisma.StringNullableFilter<"Click"> | string | null
-  userAgent?: Prisma.StringFilter<"Click"> | string
+  userAgent?: Prisma.StringNullableFilter<"Click"> | string | null
   linkId?: Prisma.StringFilter<"Click"> | string
   createdAt?: Prisma.DateTimeFilter<"Click"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Click"> | Date | string
@@ -442,7 +442,7 @@ export type ClickScalarWhereInput = {
 export type ClickCreateManyLinkInput = {
   id?: string
   ipAddress?: string | null
-  userAgent: string
+  userAgent?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -450,7 +450,7 @@ export type ClickCreateManyLinkInput = {
 export type ClickUpdateWithoutLinkInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -458,7 +458,7 @@ export type ClickUpdateWithoutLinkInput = {
 export type ClickUncheckedUpdateWithoutLinkInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -466,7 +466,7 @@ export type ClickUncheckedUpdateWithoutLinkInput = {
 export type ClickUncheckedUpdateManyWithoutLinkInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  userAgent?: Prisma.StringFieldUpdateOperationsInput | string
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -531,7 +531,7 @@ export type $ClickPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     ipAddress: string | null
-    userAgent: string
+    userAgent: string | null
     linkId: string
     createdAt: Date
     updatedAt: Date
